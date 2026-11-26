@@ -1,0 +1,152 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+/* ---------------- VetKlinik ana sayfa ---------------- */
+/* Üst alan: lacivert geçişli başlık */
+.vk-hero {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);  /* lacivert geçiş; mercan sadece vurgu */
+  color: #fff;
+}
+
+.vk-hero { border-bottom: 5px solid var(--vk-ana); }
+
+.vk-hero .lead {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Klinik kartları: üzerine gelince hafif yükselsin */
+.vk-klinik-kart {
+  border-top: 4px solid #f2735a;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.vk-klinik-kart:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(30, 58, 95, 0.15);
+}
+
+/* =====================================================================
+   VetKlinik TEMA (lacivert + mercan). Renkler tek yerde: değiştirmek için buraya bakın.
+   ===================================================================== */
+:root {
+  --vk-koyu: #1e3a5f;   /* lacivert: üst menü, başlıklar */
+  --vk-ana: #f2735a;    /* mercan: düğmeler, vurgular */
+  --vk-gece: #152a45;   /* yan menü zemini */
+}
+
+/* Sayfa zemini: açık krem + soluk pati izi deseni (SVG, resim dosyası yok) */
+body.vk-zemin {
+  background-color: #faf6f1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%231e3a5f' fill-opacity='0.06'%3E%3Cg transform='translate(36 40) rotate(-20)'%3E%3Cellipse cx='0' cy='9' rx='10' ry='8.5'/%3E%3Cellipse cx='-11' cy='-4' rx='4' ry='5.2'/%3E%3Cellipse cx='-4' cy='-11' rx='4' ry='5.4'/%3E%3Cellipse cx='4' cy='-11' rx='4' ry='5.4'/%3E%3Cellipse cx='11' cy='-4' rx='4' ry='5.2'/%3E%3C/g%3E%3Cg transform='translate(116 112) rotate(22) scale(0.8)'%3E%3Cellipse cx='0' cy='9' rx='10' ry='8.5'/%3E%3Cellipse cx='-11' cy='-4' rx='4' ry='5.2'/%3E%3Cellipse cx='-4' cy='-11' rx='4' ry='5.4'/%3E%3Cellipse cx='4' cy='-11' rx='4' ry='5.4'/%3E%3Cellipse cx='11' cy='-4' rx='4' ry='5.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Üst menü: lacivert geçişli */
+.vk-navbar {
+  border-bottom: 3px solid var(--vk-ana);
+  background: linear-gradient(90deg, var(--vk-koyu) 0%, #2c5282 100%);
+}
+.vk-navbar .navbar-brand { font-weight: 700; letter-spacing: .3px; }
+.vk-navbar .nav-link { color: rgba(255, 255, 255, .85); }
+.vk-navbar .nav-link:hover,
+.vk-navbar .nav-link:focus { color: #fff; }
+.vk-navbar .vk-kullanici { color: #dbe7f5; }
+
+/* Alt bilgi */
+.vk-footer { background: #fff; padding: 1rem 0; margin-top: 2rem; }
+
+/* Kartlar: kenarlıksız, yumuşak gölge, yuvarlak köşe */
+.card { border: 0; border-radius: .9rem; box-shadow: 0 .25rem .75rem rgba(30, 58, 95, .08); }
+.card-header { background: #fff; border-bottom: 1px solid #f0e8df; border-radius: .9rem .9rem 0 0 !important; }
+
+/* Kart dışındaki tablolar da beyaz zeminli kutu gibi dursun */
+main > .table, main .col-md-9 > .table, main .col-lg-10 > .table {
+  background: #fff; border-radius: .75rem; overflow: hidden;
+  box-shadow: 0 .25rem .75rem rgba(30, 58, 95, .08);
+}
+
+/* Bootstrap'in mavisi yerine: düğmeler mercan, bağlantılar lacivert */
+a { color: var(--vk-koyu); }
+.btn-primary {
+  --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff;
+  --bs-btn-bg: var(--vk-ana); --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-bg: #e05a40; --bs-btn-hover-border-color: #e05a40;
+  --bs-btn-active-bg: #c94a32; --bs-btn-active-border-color: #c94a32;
+  --bs-btn-disabled-bg: var(--vk-ana); --bs-btn-disabled-border-color: var(--vk-ana);
+}
+.btn-outline-primary {
+  --bs-btn-color: #c94a32; --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--vk-ana); --bs-btn-hover-border-color: var(--vk-ana);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: #c94a32; --bs-btn-active-border-color: #c94a32;
+}
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(242, 115, 90, .5);
+  border-color: var(--vk-ana);
+}
+
+/* Sol yan menü (hekim ve admin panelleri) */
+.vk-yan-menu {
+  background: var(--vk-gece);
+  border-radius: 1rem;
+  padding: .5rem;
+  box-shadow: 0 .5rem 1rem rgba(21, 42, 69, .2);
+}
+.vk-yan-menu .list-group-item {
+  background: transparent;
+  color: rgba(255, 255, 255, .85);
+  border: 0;
+  border-radius: .6rem !important;
+  margin-bottom: 2px;
+}
+.vk-yan-menu .list-group-item-action:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.vk-yan-menu .list-group-item.active { background: var(--vk-ana); color: #fff; font-weight: 600; }
+.vk-yan-menu .vk-yan-baslik { color: #ffb4a3; font-weight: 700; }
+
+/* Giriş / Üye ol: iki panelli kart. Sol panel: wwwroot/img/giris.jpg varsa fotoğraf,
+   yoksa sadece lacivert geçiş görünür (eksik resim sayfayı bozmaz). */
+.vk-iki-panel { max-width: 960px; }
+.vk-gorsel-panel {
+  min-height: 260px;
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(30, 58, 95, .35) 0%, rgba(30, 58, 95, .9) 100%),
+    url("/img/giris.jpg") center / cover,
+    linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+}
+
+/* Hayvan fotoğrafı: yuvarlak küçük resim; fotoğraf yoksa pati rozeti */
+.vk-hayvan-foto {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  border: 2px solid #fff; box-shadow: 0 0 0 2px var(--vk-ana);
+}
+.vk-hayvan-foto-buyuk { width: 72px; height: 72px; font-size: 1.8rem; }
+.vk-foto-yok { background: #fde5df; }
