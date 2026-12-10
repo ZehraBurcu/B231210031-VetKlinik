@@ -1,0 +1,32 @@
+@{
+    // İç içe layout: üst menü ve alt bilgi _Layout'tan gelir, bu dosya hekimin sol menüsünü ekler
+    // (admin panelindeki _AdminLayout ile aynı yapı).
+    Layout = "_Layout";
+
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Aktif(string c, string a = "") => controller == c && (a == "" || action == a) ? "active" : "";
+}
+
+<div class="row">
+    <nav class="col-md-3 col-lg-2 mb-3">
+        <div class="list-group vk-yan-menu">
+            <span class="list-group-item vk-yan-baslik">🩺 Hekim Paneli</span>
+            <a asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action @Aktif("Home")">Bugün</a>
+            <a asp-controller="Takvim" asp-action="Index" class="list-group-item list-group-item-action @Aktif("Takvim", "Index")@Aktif("Takvim", "Muayene")">Takvim</a>
+            <a asp-controller="Takvim" asp-action="RandevuVer" class="list-group-item list-group-item-action @Aktif("Takvim", "RandevuVer")">Randevu Ver</a>
+            <a asp-controller="Hayvan" asp-action="Index" class="list-group-item list-group-item-action @Aktif("Hayvan", "Index")@Aktif("Hayvan", "Detay")@Aktif("AsiKaydi")">Hastalar</a>
+            <a asp-controller="Hayvan" asp-action="Ekle" class="list-group-item list-group-item-action @Aktif("Hayvan", "Ekle")">Hasta Kaydı</a>
+            <a asp-controller="ApiAnahtari" asp-action="Index" class="list-group-item list-group-item-action @Aktif("ApiAnahtari")">API Anahtarlarım</a>
+        </div>
+    </nav>
+
+    <div class="col-md-9 col-lg-10">
+        @* Mesajları (TempData) sayfaların kendisi gösterir *@
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

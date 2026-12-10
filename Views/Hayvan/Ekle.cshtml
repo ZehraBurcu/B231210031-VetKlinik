@@ -1,0 +1,28 @@
+@model HayvanFormViewModel
+@{
+    ViewData["Title"] = Model.VeterinerMi ? "Hasta Kaydı" : "Hayvan Ekle";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Ekle" method="post" class="col-lg-8">
+    @if (Model.VeterinerMi)
+    {
+        @* Hekim için: hayvan hangi üyenin hesabına eklenecek? *@
+        <div class="mb-3">
+            <label asp-for="SahipEposta" class="form-label"></label>
+            <input asp-for="SahipEposta" class="form-control" data-val-required="Sahibin e-posta adresini girin." data-val="true" />
+            <span asp-validation-for="SahipEposta" class="text-danger"></span>
+            <div class="form-text">Sahibin sitede üye olması gerekir. Hesabı yoksa önce "Üye Ol" sayfasından kayıt olmalı.</div>
+        </div>
+    }
+
+    <partial name="_Form" model="Model" />
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,7 @@
+@* _RandevuOnayTablosu'ndaki "Reddet" düğmesi: ret nedeni formunu açar / kapatır *@
+<script>
+    $('.ret-ac').on('click', function () {
+        var id = $(this).data('id');
+        $('#ret-' + id).toggleClass('d-none').find('input').focus();
+    });
+</script>

@@ -1,0 +1,84 @@
+﻿@model List<Hayvan>
+@{
+    bool veterinerMi = ViewBag.VeterinerMi;
+    ViewData["Title"] = veterinerMi ? "Hastalar" : "Hayvanlarım";
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@ViewData["Title"]</h2>
+    <a asp-action="Ekle" class="btn btn-primary">@(veterinerMi ? "+ Hasta Kaydı" : "+ Hayvan Ekle")</a>
+</div>
+
+@if (veterinerMi)
+{
+    <p class="text-muted small">Kliniğinizde randevusu olmuş hayvanlar listelenir.</p>
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">@(veterinerMi ? "Henüz hasta yok." : "Henüz hayvan eklemediniz.")</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Tür / Irk</th>
+                <th>Yaş</th>
+                <th>Kilo</th>
+                @if (veterinerMi)
+                {
+                    <th>Sahibi</th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                // Yaşı doğum tarihinden hesapla (yıl farkı, doğum günü gelmediyse 1 eksik)
+                var bugun = DateOnly.FromDateTime(DateTime.Today);
+                int yas = bugun.Year - h.DogumTarihi.Year;
+                if (h.DogumTarihi > bugun.AddYears(-yas)) { yas--; }
+
+                <tr>
+                    <td>
+                        @if (h.FotografYolu != null)
+                        {
+                            <img src="@h.FotografYolu" alt="" class="vk-hayvan-foto me-2" />
+                        }
+                        else
+                        {
+                            <span class="vk-hayvan-foto vk-foto-yok me-2">🐾</span>
+                        }
+                        <a asp-action="Detay" asp-route-id="@h.Id">@h.Ad</a>
+                    </td>
+                    <td>@h.Tur.Ad @(h.Irk != null ? $"/ {h.Irk}" : "")</td>
+                    <td>@(yas < 1 ? "1 yaşından küçük" : $"{yas} yaş")</td>
+                    <td>@h.Kilo kg</td>
+                    @if (veterinerMi)
+                    {
+                        <td>@h.Sahip.Ad @h.Sahip.Soyad</td>
+                    }
+                    <td class="text-end">
+                        <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        @if (!veterinerMi)
+                        {
+                            <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Kaldır</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,69 @@
+﻿@model KayitViewModel
+@{
+    ViewData["Title"] = "Üye Ol";
+}
+
+<div class="card vk-iki-panel mx-auto overflow-hidden">
+  <div class="row g-0">
+    @* Sol: görsel / tanıtım paneli (wwwroot/img/giris.jpg eklenirse fotoğraf görünür) *@
+    <div class="col-md-5 vk-gorsel-panel p-4 p-lg-5 d-flex flex-column justify-content-end">
+        <h3 class="fw-bold">Patili dostunuz için 🐾</h3>
+        <ul class="list-unstyled mb-0 small">
+            <li class="mb-1">📅 Boş saatlerden online randevu</li>
+            <li class="mb-1">💉 Aşı tarihleri ve gecikme uyarıları</li>
+            <li class="mb-1">📋 Muayene notları ve kilo takibi</li>
+            <li>🤖 Yapay zekâ asistanıyla (MCP) erişim</li>
+        </ul>
+    </div>
+
+    <div class="col-md-7 bg-white p-4 p-lg-5">
+        <h2 class="mb-1">Üye Ol</h2>
+        <p class="text-muted small mb-4">Hayvan sahipleri için ücretsiz hesap.</p>
+
+        <form asp-action="Kayit" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Soyad" class="form-label"></label>
+                    <input asp-for="Soyad" class="form-control" />
+                    <span asp-validation-for="Soyad" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Eposta" class="form-label"></label>
+                <input asp-for="Eposta" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Eposta" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Sifre" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SifreTekrar" class="form-label"></label>
+                <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="SifreTekrar" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
+        </form>
+
+        <p class="mt-3 text-center">
+            Zaten üye misin? <a asp-action="Giris">Giriş yap</a>
+        </p>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

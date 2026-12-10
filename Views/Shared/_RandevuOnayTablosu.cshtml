@@ -1,0 +1,78 @@
+@model List<Randevu>
+@*
+    Hekim Takvim sayfası ve admin Randevular sayfası ORTAK kullanır.
+    Formlarda controller yazılmaz: form, sayfayı açan controller'a (Takvim veya Admin/Randevu) gönderilir.
+    ViewData["HekimSutunu"] = true ise hekim sütunu da gösterilir (admin için).
+*@
+@{
+    bool hekimSutunu = ViewData["HekimSutunu"] as bool? ?? false;
+    // Sadece hekimin Takvim sayfasında: onaylı ve günü gelmiş randevuya "Muayene notu" düğmesi
+    bool muayeneDugmesi = ViewData["MuayeneDugmesi"] as bool? ?? false;
+    var simdi = DateTime.Now;
+}
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Randevu yok.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Hayvan / Sahibi</th>
+                <th>Hizmet</th>
+                @if (hekimSutunu)
+                {
+                    <th>Hekim</th>
+                }
+                <th>Durum</th>
+                <th style="min-width: 260px"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr class="@(r.Baslangic < simdi ? "text-muted" : "")">
+                    <td>@r.Baslangic.ToString("dd.MM.yyyy ddd HH:mm")<br /><small>@r.SureDakika dk</small></td>
+                    <td>
+                        @r.Hayvan.Ad <small>(@r.Hayvan.Tur.Ad)</small><br />
+                        <small>@r.Hayvan.Sahip.Ad @r.Hayvan.Sahip.Soyad</small>
+                    </td>
+                    <td>@r.KlinikHizmet.Hizmet.Ad<br /><small>@r.KlinikHizmet.Klinik.Ad</small></td>
+                    @if (hekimSutunu)
+                    {
+                        <td>Dr. @r.Veteriner.Kullanici.Ad @r.Veteriner.Kullanici.Soyad</td>
+                    }
+                    <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+                    <td class="text-end">
+                        @if (muayeneDugmesi && r.Durum == RandevuDurumu.Onaylandi && r.Baslangic.Date <= DateTime.Today)
+                        {
+                            <a asp-action="Muayene" asp-route-id="@r.Id" class="btn btn-sm btn-primary">Muayene notu</a>
+                        }
+                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            @if (r.Baslangic > simdi)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-danger ret-ac" data-id="@r.Id">Reddet</button>
+
+                            @* Ret nedeni formu: "Reddet"e basınca jQuery ile açılır *@
+                            <form asp-action="Reddet" asp-route-id="@r.Id" method="post"
+                                  class="mt-2 d-none ret-formu" id="ret-@r.Id">
+                                <div class="input-group input-group-sm">
+                                    <input name="neden" class="form-control" placeholder="Ret nedeni (sahibi görecek)" required maxlength="200" />
+                                    <button type="submit" class="btn btn-danger">Gönder</button>
+                                </div>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

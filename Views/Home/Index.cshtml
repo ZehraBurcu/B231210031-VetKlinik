@@ -1,0 +1,159 @@
+﻿@model AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    bool girisYapti = User.Identity?.IsAuthenticated == true;
+}
+
+@* ---------------- ÜST ALAN ---------------- *@
+<div class="vk-hero rounded-4 p-4 p-md-5 mb-4">
+    @if (!girisYapti)
+    {
+        <h1 class="fw-bold">Patili dostunuz için randevu ve aşı takibi</h1>
+        <p class="lead mb-4">Kliniği ve hekimi seçin, boş saatlerden randevunuzu alın; aşı tarihlerini biz hatırlayalım.</p>
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light btn-lg me-2">Üye ol</a>
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light btn-lg">Giriş yap</a>
+    }
+    else
+    {
+        <h1 class="fw-bold">Merhaba @Model.Ad 👋</h1>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <p class="lead mb-4">Hayvanlarınızın randevuları ve aşıları burada.</p>
+            <a asp-controller="Randevu" asp-action="Al" class="btn btn-light btn-lg me-2">Randevu al</a>
+            <a asp-controller="Hayvan" asp-action="Index" class="btn btn-outline-light btn-lg">Hayvanlarım</a>
+        }
+        else if (User.IsInRole(Roller.Veteriner))
+        {
+            <p class="lead mb-4">Bugün @Model.BugunkuRandevular.Count randevunuz var.</p>
+            <a asp-controller="Takvim" asp-action="Index" class="btn btn-light btn-lg me-2">Takvim</a>
+            <a asp-controller="Takvim" asp-action="RandevuVer" class="btn btn-outline-light btn-lg">Randevu ver</a>
+        }
+    }
+</div>
+
+@* ---------------- ÜYE ÖZETİ ---------------- *@
+@if (User.IsInRole(Roller.Uye))
+{
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <strong>Yaklaşan randevular</strong>
+                    <a asp-controller="Randevu" asp-action="Index" class="small">Tümü</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @if (Model.YaklasanRandevular.Count == 0)
+                    {
+                        <li class="list-group-item text-muted">Yaklaşan randevunuz yok.</li>
+                    }
+                    @foreach (var r in Model.YaklasanRandevular)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <strong>@r.Baslangic.ToString("dd.MM.yyyy ddd HH:mm")</strong> - @r.Hayvan.Ad
+                                <span class="text-muted small d-block">@r.KlinikHizmet.Hizmet.Ad, Dr. @r.Veteriner.Kullanici.Ad @r.Veteriner.Kullanici.Soyad</span>
+                            </span>
+                            <partial name="_DurumRozeti" model="r.Durum" />
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-header"><strong>Aşı uyarıları</strong></div>
+                <ul class="list-group list-group-flush">
+                    @if (Model.AsiUyarilari.Count == 0)
+                    {
+                        <li class="list-group-item text-muted">Geciken ya da 30 gün içinde yaklaşan aşı yok. 🎉</li>
+                    }
+                    @foreach (var a in Model.AsiUyarilari)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@a.HayvanId" class="text-decoration-none">
+                                <strong>@a.Hayvan</strong> - @a.Asi
+                                <span class="text-muted small d-block">Sonraki doz: @a.SonrakiDoz.ToString("dd.MM.yyyy")</span>
+                            </a>
+                            @if (a.Durum == "gecikti")
+                            {
+                                <span class="badge bg-danger">gecikti</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">yaklaşıyor</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@* ---------------- HEKİM ÖZETİ ---------------- *@
+@if (User.IsInRole(Roller.Veteriner))
+{
+    @if (Model.OnayBekleyenSayisi > 0)
+    {
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <span><strong>@Model.OnayBekleyenSayisi</strong> randevu onayınızı bekliyor.</span>
+            <a asp-controller="Takvim" asp-action="Index" class="btn btn-sm btn-warning">Takvime git</a>
+        </div>
+    }
+    <div class="card mb-4">
+        <div class="card-header"><strong>Bugünkü randevular</strong></div>
+        <ul class="list-group list-group-flush">
+            @if (Model.BugunkuRandevular.Count == 0)
+            {
+                <li class="list-group-item text-muted">Bugün randevunuz yok.</li>
+            }
+            @foreach (var r in Model.BugunkuRandevular)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                        <strong>@r.Baslangic.ToString("HH:mm")</strong> - @r.Hayvan.Ad
+                        <span class="text-muted small">(@r.KlinikHizmet.Hizmet.Ad)</span>
+                    </span>
+                    <partial name="_DurumRozeti" model="r.Durum" />
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+@* ---------------- HERKES: KLİNİKLER VE FİYATLAR ---------------- *@
+<h3 class="mb-3">Kliniklerimiz</h3>
+@if (Model.Klinikler.Count == 0)
+{
+    <p class="text-muted">Şu an randevuya açık klinik yok.</p>
+}
+<div class="row g-4">
+    @foreach (var klinik in Model.Klinikler)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 vk-klinik-kart">
+                <div class="card-body">
+                    <h5 class="card-title">🏥 @klinik.Key.Ad</h5>
+                    <p class="text-muted small mb-3">
+                        📍 @klinik.Key.Adres
+                        @if (klinik.Key.Telefon != null)
+                        {
+                            <br />
+                            <span>📞 @klinik.Key.Telefon</span>
+                        }
+                    </p>
+                    <table class="table table-sm mb-0">
+                        @foreach (var kh in klinik)
+                        {
+                            <tr>
+                                <td>@kh.Hizmet.Ad</td>
+                                <td class="text-muted">@kh.SureDakika dk</td>
+                                <td class="text-end fw-semibold">@kh.Ucret.ToString("N0") ₺</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

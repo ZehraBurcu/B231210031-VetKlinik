@@ -1,0 +1,5 @@
+﻿@{
+    // Hekim, sol yan menülü panel düzenini görür; ziyaretçi ve üye ferah ana düzeni.
+    // (Admin sayfaları Areas/Admin altındaki kendi _ViewStart'ıyla _AdminLayout kullanır.)
+    Layout = User.IsInRole(VetKlinik.Data.Roller.Veteriner) ? "_HekimLayout" : "_Layout";
+}

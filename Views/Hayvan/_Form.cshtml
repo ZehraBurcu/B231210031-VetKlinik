@@ -1,0 +1,40 @@
+@model HayvanFormViewModel
+
+@* Ekle ve Düzenle sayfalarının ortak alanları *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="TurId" class="form-label"></label>
+        <select asp-for="TurId" asp-items="Model.TurSecenekleri" class="form-select">
+            <option value="0">Tür seçin...</option>
+        </select>
+        <span asp-validation-for="TurId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="İsteğe bağlı (örn. Tekir)" />
+        <span asp-validation-for="Irk" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" class="form-control"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" type="number" step="0.01" min="0.01" max="200" class="form-control" />
+        <span asp-validation-for="Kilo" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,246 @@
+﻿@model HayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+
+    // Her aşının sadece EN SON kaydı uyarı alır: dozu yenilenmiş eski kayıt "gecikti" görünmesin
+    // (MCP asi_takvimi aracıyla aynı kural).
+    var enSonKayitIdleri = Model.AsiKayitlari
+        .GroupBy(k => k.AsiId)
+        .Select(g => g.OrderByDescending(k => k.YapildigiTarih).First().Id)
+        .ToHashSet();
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-3">
+        @* Fotoğraf yoksa türün baş harfiyle yuvarlak bir rozet gösterilir *@
+        @if (h.FotografYolu != null)
+        {
+            <img src="@h.FotografYolu" alt="@h.Ad" class="vk-hayvan-foto vk-hayvan-foto-buyuk" />
+        }
+        else
+        {
+            <span class="vk-hayvan-foto vk-hayvan-foto-buyuk vk-foto-yok">🐾</span>
+        }
+        <h2 class="mb-0">@h.Ad</h2>
+    </div>
+    <div>
+        @if (!Model.VeterinerMi)
+        {
+            <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@h.Id" class="btn btn-primary">Randevu al</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">← @(Model.VeterinerMi ? "Hastalar" : "Hayvanlarım")</a>
+    </div>
+</div>
+
+@* ---------------- BİLGİLER ---------------- *@
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Bilgiler</strong>
+        <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+    </div>
+    <div class="card-body">
+        <p class="mb-1"><strong>Tür / Irk:</strong> @h.Tur.Ad @(h.Irk != null ? $"/ {h.Irk}" : "")</p>
+        <p class="mb-1"><strong>Doğum tarihi:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy")</p>
+        <p class="mb-1"><strong>Kilo:</strong> @h.Kilo kg</p>
+        @if (!Model.VeterinerMi)
+        {
+            @* Fotoğraf yükleme: enctype="multipart/form-data" olmazsa dosya sunucuya gitmez *@
+            <form asp-action="Fotograf" asp-route-id="@h.Id" method="post" enctype="multipart/form-data"
+                  class="d-flex gap-2 align-items-center mt-3">
+                <input type="file" name="fotograf" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" style="max-width: 320px" required />
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">@(h.FotografYolu == null ? "Fotoğraf yükle" : "Fotoğrafı değiştir")</button>
+            </form>
+            <div class="form-text">JPG, PNG veya WEBP, en fazla 2 MB.</div>
+        }
+        @if (Model.VeterinerMi)
+        {
+            <p class="mb-0"><strong>Sahibi:</strong> @h.Sahip.Ad @h.Sahip.Soyad (@h.Sahip.Email)</p>
+        }
+    </div>
+</div>
+
+@* ---------------- AŞI GEÇMİŞİ ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>Aşılar</strong></div>
+    <div class="card-body">
+
+        @if (Model.AsiKayitlari.Count == 0)
+        {
+            <p class="text-muted">Aşı kaydı yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Aşı</th>
+                        <th>Yapıldığı tarih</th>
+                        <th>Sonraki doz</th>
+                        <th>Hekim</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var k in Model.AsiKayitlari)
+                    {
+                        <tr>
+                            <td>@k.Asi.Ad</td>
+                            <td>@k.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                            <td>
+                                @if (k.SonrakiDozTarihi == null)
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                                else
+                                {
+                                    @k.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy")
+                                    @* Zamanı geçmiş ya da 30 gün içinde olan dozları vurgula *@
+                                    @if (!enSonKayitIdleri.Contains(k.Id))
+                                    {
+                                        <span class="badge bg-light text-muted">yenilendi</span>
+                                    }
+                                    else if (k.SonrakiDozTarihi < bugun)
+                                    {
+                                        <span class="badge bg-danger">gecikti</span>
+                                    }
+                                    else if (k.SonrakiDozTarihi <= bugun.AddDays(30))
+                                    {
+                                        <span class="badge bg-warning text-dark">yaklaşıyor</span>
+                                    }
+                                }
+                            </td>
+                            <td>@(k.Veteriner != null ? $"Dr. {k.Veteriner.Kullanici.Ad} {k.Veteriner.Kullanici.Soyad}" : "-")</td>
+                            <td class="text-end">
+                                @* Düzelt / Sil sadece kaydı giren hekime görünür (asıl kontrol serviste) *@
+                                @if (Model.VeterinerMi && k.VeterinerId == Model.BenimVeterinerId)
+                                {
+                                    <a asp-controller="AsiKaydi" asp-action="Duzenle" asp-route-id="@k.Id" class="btn btn-sm btn-outline-secondary">Düzelt</a>
+                                    <form asp-controller="AsiKaydi" asp-action="Sil" asp-route-id="@k.Id" method="post" class="d-inline asi-sil-formu">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @* -------- Aşı ekle formu (sadece hekim) -------- *@
+        @if (Model.VeterinerMi)
+        {
+            <h6 class="mt-3">Aşı ekle</h6>
+
+            @if (Model.UygunAsilar.Count == 0)
+            {
+                <p class="text-muted small">Katalogda @h.Tur.Ad türüne uygun aşı yok.</p>
+            }
+            else
+            {
+                <form asp-controller="AsiKaydi" asp-action="Ekle" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" asp-for="YeniAsi.HayvanId" />
+
+                    <div class="col-md-4">
+                        <label class="form-label small">Aşı (@h.Tur.Ad için uygun olanlar)</label>
+                        <select asp-for="YeniAsi.AsiId" class="form-select" id="asiSecimi">
+                            <option value="0">Aşı seçin...</option>
+                            @foreach (var a in Model.UygunAsilar)
+                            {
+                                @* data-tekrar: jQuery sonraki doz tarihini hesaplarken kullanır *@
+                                <option value="@a.Id" data-tekrar="@a.TekrarAraligiGun">@a.Ad</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Yapıldığı tarih</label>
+                        <input asp-for="YeniAsi.YapildigiTarih" type="date" class="form-control" id="yapildigiTarih"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Sonraki doz (otomatik)</label>
+                        <input asp-for="YeniAsi.SonrakiDozTarihi" type="date" class="form-control" id="sonrakiDoz" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Ekle</button>
+                    </div>
+                </form>
+                <div class="form-text">Sonraki doz, aşının tekrar aralığına göre otomatik dolar; isterseniz değiştirebilirsiniz.</div>
+            }
+        }
+    </div>
+</div>
+
+@* ---------------- MUAYENE GEÇMİŞİ ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>Muayeneler</strong></div>
+    <div class="card-body">
+        @if (Model.Muayeneler.Count == 0)
+        {
+            <p class="text-muted mb-0">Tamamlanmış muayene yok.</p>
+        }
+        @foreach (var r in Model.Muayeneler)
+        {
+            var not = r.MuayeneNotu!;
+            <div class="border-bottom pb-2 mb-3">
+                <div class="d-flex justify-content-between">
+                    <strong>@r.Baslangic.ToString("dd.MM.yyyy") - @r.KlinikHizmet.Hizmet.Ad</strong>
+                    <span class="text-muted small">Dr. @r.Veteriner.Kullanici.Ad @r.Veteriner.Kullanici.Soyad</span>
+                </div>
+                @if (not.Teshis != null)
+                {
+                    <div><span class="text-muted">Teşhis:</span> @not.Teshis</div>
+                }
+                <div><span class="text-muted">Bulgular:</span> @not.Bulgular</div>
+                @if (not.Tedavi != null)
+                {
+                    <div><span class="text-muted">Tedavi:</span> @not.Tedavi</div>
+                }
+                @if (not.OlculenKilo != null)
+                {
+                    <div><span class="text-muted">Ölçülen kilo:</span> @not.OlculenKilo kg</div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Aşı veya tarih değişince: sonraki doz = yapıldığı tarih + aşının tekrar aralığı (gün)
+        // (Sunucu da aynı hesabı yapar; bu sadece hekime önizleme.)
+        function sonrakiDozuHesapla() {
+            var tekrar = parseInt($('#asiSecimi option:selected').data('tekrar'));
+            var yapildigi = $('#yapildigiTarih').val();
+
+            if (!tekrar || !yapildigi) {
+                $('#sonrakiDoz').val('');   // tek seferlik aşı ya da tarih yok
+                return;
+            }
+
+            var tarih = new Date(yapildigi + 'T00:00:00');
+            tarih.setDate(tarih.getDate() + tekrar);
+
+            // yyyy-MM-dd biçimine çevir (date input bu biçimi ister)
+            var ay = String(tarih.getMonth() + 1).padStart(2, '0');
+            var gun = String(tarih.getDate()).padStart(2, '0');
+            $('#sonrakiDoz').val(tarih.getFullYear() + '-' + ay + '-' + gun);
+        }
+
+        $('#asiSecimi, #yapildigiTarih').on('change', sonrakiDozuHesapla);
+
+        $('.asi-sil-formu').on('submit', function () {
+            return confirm('Bu aşı kaydı silinsin mi?');
+        });
+    </script>
+}

@@ -1,0 +1,14 @@
+@model RandevuDurumu
+@* Randevu durumunu Türkçe ve renkli rozet olarak gösterir (üye, hekim ve admin sayfaları ortak kullanır) *@
+@{
+    var (metin, renk) = Model switch
+    {
+        RandevuDurumu.Bekliyor => ("Onay bekliyor", "bg-warning text-dark"),
+        RandevuDurumu.Onaylandi => ("Onaylandı", "bg-success"),
+        RandevuDurumu.Reddedildi => ("Reddedildi", "bg-danger"),
+        RandevuDurumu.IptalEdildi => ("İptal edildi", "bg-secondary"),
+        RandevuDurumu.Tamamlandi => ("Tamamlandı", "bg-primary"),
+        _ => (Model.ToString(), "bg-light text-dark")
+    };
+}
+<span class="badge @renk">@metin</span>
