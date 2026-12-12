@@ -1,0 +1,82 @@
+﻿@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevularım</h2>
+    <a asp-action="Al" class="btn btn-primary">+ Randevu Al</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz randevunuz yok.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Hayvan</th>
+                <th>Klinik / Hizmet</th>
+                <th>Hekim</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                // Son durum değişikliğinin açıklaması (iptal / ret nedeni burada görünür)
+                var sonKayit = r.DurumGecmisi.OrderByDescending(g => g.Tarih).FirstOrDefault();
+
+                <tr class="@(r.Baslangic < simdi ? "text-muted" : "")">
+                    <td>@r.Baslangic.ToString("dd.MM.yyyy HH:mm")<br /><small>@r.SureDakika dk</small></td>
+                    <td>@r.Hayvan.Ad</td>
+                    <td>@r.KlinikHizmet.Klinik.Ad<br /><small>@r.KlinikHizmet.Hizmet.Ad</small></td>
+                    <td>Dr. @r.Veteriner.Kullanici.Ad @r.Veteriner.Kullanici.Soyad</td>
+                    <td>@r.Ucret.ToString("0.00") ₺</td>
+                    <td>
+                        <partial name="_DurumRozeti" model="r.Durum" />
+                        @if (sonKayit?.Aciklama != null && sonKayit.EskiDurum != null)
+                        {
+                            <div class="small text-muted">@sonKayit.Aciklama</div>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (r.Baslangic > simdi && r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <a asp-action="Guncelle" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Saati değiştir</a>
+                        }
+                        @if (r.Baslangic > simdi && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+                        {
+                            <form asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline randevu-iptal-formu">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script>
+        $('.randevu-iptal-formu').on('submit', function () {
+            return confirm('Bu randevu iptal edilsin mi?');
+        });
+    </script>
+}

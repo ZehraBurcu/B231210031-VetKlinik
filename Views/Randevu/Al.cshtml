@@ -1,0 +1,151 @@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateTime.Today;
+}
+
+<h2>Randevu Al</h2>
+
+<form asp-action="Al" method="post" class="col-lg-8" id="randevuFormu">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    @if (Model.HayvanSecenekleri.Count == 0)
+    {
+        <div class="alert alert-info">
+            Randevu almak için önce <a asp-controller="Hayvan" asp-action="Ekle">hayvanınızı ekleyin</a>.
+        </div>
+    }
+
+    @* 1. adım: hayvan *@
+    <div class="mb-3">
+        <label asp-for="HayvanId" class="form-label">1. Hayvan</label>
+        <select asp-for="HayvanId" asp-items="Model.HayvanSecenekleri" class="form-select">
+            <option value="0">Hayvan seçin...</option>
+        </select>
+        <span asp-validation-for="HayvanId" class="text-danger"></span>
+    </div>
+
+    @* 2. adım: klinik + hizmet (kliniğe göre gruplu) *@
+    <div class="mb-3">
+        <label asp-for="KlinikHizmetId" class="form-label">2. Klinik ve hizmet</label>
+        <select asp-for="KlinikHizmetId" asp-items="Model.HizmetSecenekleri" class="form-select" id="hizmetSecimi">
+            <option value="0">Hizmet seçin...</option>
+        </select>
+        <span asp-validation-for="KlinikHizmetId" class="text-danger"></span>
+    </div>
+
+    @* 3. adım: hekim (hizmet seçilince AJAX ile dolar) *@
+    <div class="mb-3">
+        <label asp-for="VeterinerId" class="form-label">3. Hekim</label>
+        <select asp-for="VeterinerId" class="form-select" id="hekimSecimi">
+            <option value="0">Önce hizmet seçin...</option>
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+
+    @* 4. adım: gün *@
+    <div class="mb-3">
+        <label asp-for="Gun" class="form-label">4. Gün</label>
+        <input asp-for="Gun" type="date" class="form-control" id="gunSecimi"
+               min="@bugun.ToString("yyyy-MM-dd")"
+               max="@bugun.AddDays(VetKlinik.Services.MusaitlikService.EnFazlaKacGunSonrasi).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Gun" class="text-danger"></span>
+    </div>
+
+    @* 5. adım: boş saatler (hekim + gün seçilince AJAX ile dolar) *@
+    <div class="mb-3">
+        <label class="form-label">5. Saat</label>
+        <div id="saatler" class="d-flex flex-wrap gap-2">
+            <span class="text-muted small">Hekim ve gün seçince boş saatler burada görünür.</span>
+        </div>
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Randevu talebi gönder</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Sayfa hata ile geri döndüyse önceki seçimleri hatırlamak için
+        var seciliHekim = '@Model.VeterinerId';
+        var seciliSaat = '@(Model.Saat?.ToString("HH:mm"))';
+
+        // Hizmet değişince: bu hizmeti verebilen hekimleri getir
+        function hekimleriGetir() {
+            var klinikHizmetId = $('#hizmetSecimi').val();
+            var $hekim = $('#hekimSecimi');
+            $hekim.empty();
+
+            if (klinikHizmetId === '0') {
+                $hekim.append('<option value="0">Önce hizmet seçin...</option>');
+                saatleriGetir();
+                return;
+            }
+
+            $.getJSON('/Randevu/Hekimler', { klinikHizmetId: klinikHizmetId }, function (hekimler) {
+                if (hekimler.length === 0) {
+                    $hekim.append('<option value="0">Bu hizmeti veren hekim yok</option>');
+                } else {
+                    $hekim.append('<option value="0">Hekim seçin...</option>');
+                    $.each(hekimler, function (i, h) {
+                        $hekim.append($('<option>').val(h.id).text(h.ad));
+                    });
+                }
+                if (seciliHekim !== '0') {
+                    $hekim.val(seciliHekim);
+                    seciliHekim = '0';
+                }
+                saatleriGetir();
+            });
+        }
+
+        // Hekim veya gün değişince: o günün boş saatlerini getir
+        function saatleriGetir() {
+            var $saatler = $('#saatler');
+            var veri = {
+                klinikHizmetId: $('#hizmetSecimi').val(),
+                veterinerId: $('#hekimSecimi').val(),
+                gun: $('#gunSecimi').val()
+            };
+
+            if (veri.klinikHizmetId === '0' || veri.veterinerId === '0' || !veri.gun) {
+                $saatler.html('<span class="text-muted small">Hekim ve gün seçince boş saatler burada görünür.</span>');
+                return;
+            }
+
+            $saatler.html('<span class="text-muted small">Yükleniyor...</span>');
+
+            $.getJSON('/Randevu/BosSaatler', veri, function (sonuc) {
+                $saatler.empty();
+
+                if (!sonuc.basarili) {
+                    $saatler.html($('<span class="text-danger small">').text(sonuc.hata));
+                    return;
+                }
+                if (sonuc.saatler.length === 0) {
+                    $saatler.html('<span class="text-muted small">Bu gün için boş saat yok. Başka bir gün deneyin.</span>');
+                    return;
+                }
+
+                // Her boş saat bir radyo düğmesi: name="Saat" ile forma gider
+                $.each(sonuc.saatler, function (i, saat) {
+                    var id = 'saat-' + i;
+                    var $radyo = $('<input type="radio" class="btn-check" name="Saat">').attr('id', id).val(saat);
+                    if (saat === seciliSaat) { $radyo.prop('checked', true); }
+                    var $etiket = $('<label class="btn btn-outline-primary btn-sm">').attr('for', id).text(saat);
+                    $saatler.append($radyo, $etiket);
+                });
+            });
+        }
+
+        $('#hizmetSecimi').on('change', hekimleriGetir);
+        $('#hekimSecimi, #gunSecimi').on('change', saatleriGetir);
+
+        // Hata ile dönüldüyse listeleri yeniden doldur
+        if ($('#hizmetSecimi').val() !== '0') {
+            hekimleriGetir();
+        }
+    </script>
+}

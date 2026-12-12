@@ -1,0 +1,45 @@
+@model MuayeneNotuViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<h2>Muayene Notu</h2>
+<p class="text-muted">@Model.Ozet</p>
+
+<form asp-action="Muayene" asp-route-id="@Model.RandevuId" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Bulgular" class="form-label"></label>
+        <textarea asp-for="Bulgular" rows="4" class="form-control"></textarea>
+        <span asp-validation-for="Bulgular" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Teshis" class="form-label"></label>
+        <input asp-for="Teshis" class="form-control" />
+        <span asp-validation-for="Teshis" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Tedavi" class="form-label"></label>
+        <textarea asp-for="Tedavi" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Tedavi" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="OlculenKilo" class="form-label"></label>
+        <input asp-for="OlculenKilo" type="number" step="0.01" min="0.01" max="200" class="form-control" />
+        <span asp-validation-for="OlculenKilo" class="text-danger"></span>
+        <div class="form-text">Kayıtlı kilo: @Model.MevcutKilo kg. Girerseniz hayvanın kilosu güncellenir; boş bırakırsanız değişmez.</div>
+    </div>
+
+    <div class="alert alert-info small">Kaydedince randevu <strong>Tamamlandı</strong> olur ve not sonradan değiştirilemez.</div>
+
+    <button type="submit" class="btn btn-primary">Kaydet ve tamamla</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

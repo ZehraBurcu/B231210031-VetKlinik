@@ -1,0 +1,31 @@
+@model AsiKaydiFormViewModel
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzelt";
+}
+
+<h2>Aşı Kaydı Düzelt</h2>
+<p><strong>@Model.HayvanAdi</strong> - @Model.AsiAdi</p>
+
+<form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" class="col-lg-6">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="HayvanId" />
+    <input type="hidden" asp-for="AsiId" />
+
+    <div class="mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+        <div class="form-text">Boş bırakırsanız aşının tekrar aralığına göre yeniden hesaplanır.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@Model.HayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

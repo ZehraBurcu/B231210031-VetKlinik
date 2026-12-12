@@ -1,0 +1,117 @@
+@model HekimRandevuViewModel
+@{
+    ViewData["Title"] = "Randevu Ver";
+    var bugun = DateTime.Today;
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+
+<h2>Randevu Ver</h2>
+<p class="text-muted small">Randevu kendi takviminize, doğrudan onaylı olarak eklenir.</p>
+
+@* 1. adım: sahibin e-postası -> sayfa o üyenin hayvanlarıyla yeniden açılır (GET) *@
+<form asp-action="RandevuVer" method="get" class="row g-2 mb-3 col-lg-8">
+    <div class="col">
+        <input name="sahipEposta" value="@Model.SahipEposta" type="email" class="form-control"
+               placeholder="Sahibin e-postası" required />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Hayvanları getir</button>
+    </div>
+</form>
+
+@if (Model.SahipHatasi != null)
+{
+    <div class="alert alert-warning col-lg-8">@Model.SahipHatasi</div>
+}
+
+@if (Model.HayvanSecenekleri.Count > 0)
+{
+    <form asp-action="RandevuVer" method="post" class="col-lg-8">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="SahipEposta" />
+
+        <div class="mb-3">
+            <label asp-for="HayvanId" class="form-label">2. Hayvan</label>
+            <select asp-for="HayvanId" asp-items="Model.HayvanSecenekleri" class="form-select">
+                <option value="0">Hayvan seçin...</option>
+            </select>
+            <span asp-validation-for="HayvanId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="KlinikHizmetId" class="form-label">3. Hizmet</label>
+            <select asp-for="KlinikHizmetId" asp-items="Model.HizmetSecenekleri" class="form-select" id="hizmetSecimi">
+                <option value="0">Hizmet seçin...</option>
+            </select>
+            <span asp-validation-for="KlinikHizmetId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Gun" class="form-label">4. Gün</label>
+            <input asp-for="Gun" type="date" class="form-control" id="gunSecimi"
+                   min="@bugun.ToString("yyyy-MM-dd")"
+                   max="@bugun.AddDays(VetKlinik.Services.MusaitlikService.EnFazlaKacGunSonrasi).ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="Gun" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">5. Saat</label>
+            <div id="saatler" class="d-flex flex-wrap gap-2">
+                <span class="text-muted small">Hizmet ve gün seçince boş saatleriniz burada görünür.</span>
+            </div>
+            <span asp-validation-for="Saat" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Randevuyu ver (onaylı)</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+}
+else if (Model.SahipHatasi == null && !string.IsNullOrWhiteSpace(Model.SahipEposta))
+{
+    <div class="alert alert-info col-lg-8">
+        Bu üyenin kayıtlı hayvanı yok. Önce <a asp-controller="Hayvan" asp-action="Ekle">hasta kaydı</a> yapın.
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var seciliSaat = '@(Model.Saat?.ToString("HH:mm"))';
+
+        // Hizmet veya gün değişince: kendi boş saatlerimi getir
+        function saatleriGetir() {
+            var $saatler = $('#saatler');
+            var veri = { klinikHizmetId: $('#hizmetSecimi').val(), gun: $('#gunSecimi').val() };
+
+            if (veri.klinikHizmetId === '0' || !veri.gun) {
+                $saatler.html('<span class="text-muted small">Hizmet ve gün seçince boş saatleriniz burada görünür.</span>');
+                return;
+            }
+
+            $.getJSON('/Takvim/BosSaatler', veri, function (sonuc) {
+                $saatler.empty();
+                if (!sonuc.basarili) {
+                    $saatler.html($('<span class="text-danger small">').text(sonuc.hata));
+                    return;
+                }
+                if (sonuc.saatler.length === 0) {
+                    $saatler.html('<span class="text-muted small">Bu gün için boş saatiniz yok.</span>');
+                    return;
+                }
+                $.each(sonuc.saatler, function (i, saat) {
+                    var id = 'saat-' + i;
+                    var $radyo = $('<input type="radio" class="btn-check" name="Saat">').attr('id', id).val(saat);
+                    if (saat === seciliSaat) { $radyo.prop('checked', true); }
+                    $saatler.append($radyo, $('<label class="btn btn-outline-success btn-sm">').attr('for', id).text(saat));
+                });
+            });
+        }
+
+        $('#hizmetSecimi, #gunSecimi').on('change', saatleriGetir);
+        saatleriGetir(); // hata ile geri dönüldüyse saatleri yeniden göster
+    </script>
+}

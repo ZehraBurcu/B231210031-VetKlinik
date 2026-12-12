@@ -1,0 +1,62 @@
+@using VetKlinik.Services
+@model List<AsiTakvimiSatiri>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    int geciken = Model.Count(a => a.Durum == "gecikti");
+    int yaklasan = Model.Count(a => a.Durum == "yaklasiyor");
+}
+
+<h2>💉 Aşı Takvimi</h2>
+<p class="text-muted">
+    Hayvanlarınızın sıradaki aşı dozları, tarihe göre sıralı. Her aşının <strong>en son</strong> yapılan dozuna göre hesaplanır.
+    Geçmiş aşıların tamamı hayvanın detay sayfasında.
+</p>
+
+@if (geciken > 0)
+{
+    <div class="alert alert-danger"><strong>@geciken</strong> aşının tarihi geçti. Bir randevu alarak yaptırabilirsiniz.</div>
+}
+else if (yaklasan > 0)
+{
+    <div class="alert alert-warning"><strong>@yaklasan</strong> aşı 30 gün içinde yapılmalı.</div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card"><div class="card-body text-muted">Planlanmış aşı dozu yok.</div></div>
+}
+else
+{
+    <div class="card">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th>Sonraki doz</th><th>Hayvan</th><th>Aşı</th><th>Son yapılan</th><th>Durum</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td><strong>@a.SonrakiDoz.ToString("dd.MM.yyyy")</strong></td>
+                        <td><a asp-controller="Hayvan" asp-action="Detay" asp-route-id="@a.HayvanId">@a.Hayvan</a></td>
+                        <td>@a.Asi</td>
+                        <td class="text-muted">@a.SonYapilan.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            @switch (a.Durum)
+                            {
+                                case "gecikti": <span class="badge bg-danger">gecikti</span> break;
+                                case "yaklasiyor": <span class="badge bg-warning text-dark">yaklaşıyor</span> break;
+                                default: <span class="badge bg-secondary">planlı</span> break;
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (a.Durum != "planli")
+                            {
+                                <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@a.HayvanId" class="btn btn-sm btn-primary">Randevu al</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

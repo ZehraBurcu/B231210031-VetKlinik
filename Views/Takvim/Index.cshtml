@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Takvim";
+    ViewData["MuayeneDugmesi"] = true;
+    List<Randevu> bekleyenler = ViewBag.Bekleyenler;
+    List<Randevu> digerleri = ViewBag.Digerleri;
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Takvim</h2>
+    <a asp-action="RandevuVer" class="btn btn-primary">+ Randevu Ver</a>
+</div>
+
+<h5>Onay bekleyenler <span class="badge bg-warning text-dark">@bekleyenler.Count</span></h5>
+<partial name="_RandevuOnayTablosu" model="bekleyenler" />
+
+<h5 class="mt-4">Diğer randevular <small class="text-muted">(son 7 gün ve sonrası)</small></h5>
+<partial name="_RandevuOnayTablosu" model="digerleri" />
+
+@section Scripts {
+    <partial name="_RandevuOnayScript" />
+}

@@ -1,0 +1,76 @@
+﻿@model RandevuGuncelleViewModel
+@{
+    ViewData["Title"] = "Randevu Saatini Değiştir";
+    var bugun = DateTime.Today;
+}
+
+<h2>Randevu Saatini Değiştir</h2>
+
+<div class="card mb-3 col-lg-8">
+    <div class="card-body">
+        <div>@Model.Ozet</div>
+        <div class="text-muted small">Şu anki saat: <strong>@Model.MevcutBaslangic.ToString("dd.MM.yyyy HH:mm")</strong></div>
+        <div class="text-muted small mt-1">Hayvan, hizmet ve hekim aynı kalır; sadece zaman değişir. Yeni saat yine hekim onayına düşer.</div>
+    </div>
+</div>
+
+<form asp-action="Guncelle" asp-route-id="@Model.RandevuId" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Gun" class="form-label"></label>
+        <input asp-for="Gun" type="date" class="form-control" id="gunSecimi"
+               min="@bugun.ToString("yyyy-MM-dd")"
+               max="@bugun.AddDays(VetKlinik.Services.MusaitlikService.EnFazlaKacGunSonrasi).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Gun" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Yeni saat</label>
+        <div id="saatler" class="d-flex flex-wrap gap-2"></div>
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Saati değiştir</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        var seciliSaat = '@(Model.Saat?.ToString("HH:mm"))';
+
+        // Gün değişince o günün boş saatlerini getir (Randevu Al sayfasındaki mantığın aynısı)
+        function saatleriGetir() {
+            var $saatler = $('#saatler');
+            var gun = $('#gunSecimi').val();
+            if (!gun) {
+                $saatler.html('<span class="text-muted small">Gün seçin.</span>');
+                return;
+            }
+            $saatler.html('<span class="text-muted small">Yükleniyor...</span>');
+
+            $.getJSON('/Randevu/GuncelleSaatleri', { id: @Model.RandevuId, gun: gun }, function (sonuc) {
+                $saatler.empty();
+                if (!sonuc.basarili) {
+                    $saatler.html($('<span class="text-danger small">').text(sonuc.hata));
+                    return;
+                }
+                if (sonuc.saatler.length === 0) {
+                    $saatler.html('<span class="text-muted small">Bu gün için boş saat yok. Başka bir gün deneyin.</span>');
+                    return;
+                }
+                $.each(sonuc.saatler, function (i, saat) {
+                    var id = 'saat-' + i;
+                    var $radyo = $('<input type="radio" class="btn-check" name="Saat">').attr('id', id).val(saat);
+                    if (saat === seciliSaat) { $radyo.prop('checked', true); }
+                    var $etiket = $('<label class="btn btn-outline-primary btn-sm">').attr('for', id).text(saat);
+                    $saatler.append($radyo, $etiket);
+                });
+            });
+        }
+
+        $('#gunSecimi').on('change', saatleriGetir);
+        saatleriGetir();
+    </script>
+}
