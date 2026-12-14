@@ -1,0 +1,250 @@
+@model KlinikDetayViewModel
+@{
+    ViewData["Title"] = Model.Klinik.Ad;
+    var klinik = Model.Klinik;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@klinik.Ad</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">← Klinikler</a>
+</div>
+
+@* ---------------- BİLGİLER ---------------- *@
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Bilgiler</strong>
+        <a asp-action="Duzenle" asp-route-id="@klinik.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+    </div>
+    <div class="card-body">
+        <p class="mb-1"><strong>Adres:</strong> @klinik.Adres</p>
+        <p class="mb-0"><strong>Telefon:</strong> @(klinik.Telefon ?? "-")</p>
+    </div>
+</div>
+
+@* ---------------- HİZMETLER ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>Hizmetler (süre ve ücret)</strong></div>
+    <div class="card-body">
+
+        @if (klinik.Hizmetler.Count == 0)
+        {
+            <p class="text-muted">Bu klinik henüz hizmet vermiyor. Aşağıdan ekleyin.</p>
+        }
+        else
+        {
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Hizmet</th>
+                        <th style="width:140px">Süre (dk)</th>
+                        <th style="width:160px">Ücret (₺)</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kh in klinik.Hizmetler.OrderBy(x => x.Hizmet.Ad))
+                    {
+                        @* Her satır kendi küçük formu: süre ve ücret yerinde güncellenir *@
+                        <tr>
+                            <td>@kh.Hizmet.Ad</td>
+                            <td colspan="3">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <form asp-action="HizmetGuncelle" method="post" class="d-flex gap-2 align-items-center">
+                                        <input type="hidden" name="KlinikId" value="@klinik.Id" />
+                                        <input type="hidden" name="KlinikHizmetId" value="@kh.Id" />
+                                        <input type="number" name="SureDakika" value="@kh.SureDakika"
+                                               min="5" max="480" required class="form-control form-control-sm" style="width:120px" />
+                                        <input type="number" name="Ucret" value="@kh.Ucret"
+                                               min="0" max="100000" step="0.01" required class="form-control form-control-sm" style="width:140px" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Kaydet</button>
+                                    </form>
+
+                                    <form asp-action="HizmetKaldir" method="post" class="hizmet-kaldir-formu">
+                                        <input type="hidden" name="klinikId" value="@klinik.Id" />
+                                        <input type="hidden" name="klinikHizmetId" value="@kh.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Kaldır</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @* -------- Hizmet ekle formu -------- *@
+        <h6 class="mt-3">Hizmet ekle</h6>
+        @if (Model.EklenebilirHizmetler.Count == 0)
+        {
+            <p class="text-muted small">
+                Eklenebilecek hizmet yok. Katalogdaki tüm hizmetler bu klinikte tanımlı ya da katalog boş.
+                <a asp-controller="Hizmet" asp-action="Ekle">Kataloğa hizmet ekle</a>
+            </p>
+        }
+        else
+        {
+            <form asp-action="HizmetEkle" method="post" class="row g-2 align-items-start">
+                <input type="hidden" asp-for="YeniHizmet.KlinikId" />
+
+                <div class="col-md-4">
+                    <select asp-for="YeniHizmet.HizmetId" asp-items="Model.EklenebilirHizmetler" class="form-select">
+                        <option value="0">Hizmet seçin...</option>
+                    </select>
+                    <span asp-validation-for="YeniHizmet.HizmetId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <input asp-for="YeniHizmet.SureDakika" class="form-control" placeholder="Süre (dk)" />
+                    <span asp-validation-for="YeniHizmet.SureDakika" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <input asp-for="YeniHizmet.Ucret" type="number" step="0.01" class="form-control" placeholder="Ücret (₺)" />
+                    <span asp-validation-for="YeniHizmet.Ucret" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">Ekle</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@* ---------------- ÇALIŞMA SAATLERİ ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>Çalışma saatleri (haftalık)</strong></div>
+    <div class="card-body">
+
+        @if (Model.CalismaSaatleri.Count == 0)
+        {
+            <p class="text-muted">Çalışma saati girilmemiş. Saat girilmeyen günlerde klinik kapalı sayılır.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Aralık</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var saat in Model.CalismaSaatleri)
+                    {
+                        <tr>
+                            <td>@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(saat.Gun)</td>
+                            <td>@saat.Baslangic.ToString("HH:mm") - @saat.Bitis.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <form asp-action="SaatSil" method="post" class="d-inline">
+                                    <input type="hidden" name="saatId" value="@saat.Id" />
+                                    <input type="hidden" name="klinikId" value="@klinik.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @* -------- Aralık ekle formu -------- *@
+        <h6 class="mt-3">Aralık ekle</h6>
+        <form asp-action="SaatEkle" method="post" class="row g-2 align-items-start">
+            <input type="hidden" asp-for="YeniSaat.SahipId" />
+
+            <div class="col-md-4">
+                <select asp-for="YeniSaat.Gun" asp-items="CalismaSaatiEkleViewModel.GunSecenekleri()" class="form-select"></select>
+            </div>
+            <div class="col-md-3">
+                <input asp-for="YeniSaat.Baslangic" type="time" class="form-control" />
+                <span asp-validation-for="YeniSaat.Baslangic" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <input asp-for="YeniSaat.Bitis" type="time" class="form-control" />
+                <span asp-validation-for="YeniSaat.Bitis" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+        <div class="form-text">Öğle arası için aynı güne iki aralık ekleyin (örn. 09:00-12:00 ve 13:00-18:00).</div>
+    </div>
+</div>
+
+@* ---------------- KAPALI GÜNLER (TATİLLER) ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>Kapalı günler (tatiller)</strong></div>
+    <div class="card-body">
+
+        @if (Model.KapaliGunler.Count == 0)
+        {
+            <p class="text-muted">Kapalı gün tanımlanmamış.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Açıklama</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var gun in Model.KapaliGunler)
+                    {
+                        <tr>
+                            <td>
+                                @gun.BaslangicTarihi.ToString("dd.MM.yyyy")
+                                @if (gun.BitisTarihi != gun.BaslangicTarihi)
+                                {
+                                    <text> - @gun.BitisTarihi.ToString("dd.MM.yyyy")</text>
+                                }
+                            </td>
+                            <td>@gun.Aciklama</td>
+                            <td class="text-end">
+                                <form asp-action="KapaliGunSil" method="post" class="d-inline">
+                                    <input type="hidden" name="kapaliGunId" value="@gun.Id" />
+                                    <input type="hidden" name="klinikId" value="@klinik.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @* -------- Kapalı gün ekle formu -------- *@
+        <h6 class="mt-3">Kapalı gün ekle</h6>
+        <form asp-action="KapaliGunEkle" method="post" class="row g-2 align-items-start">
+            <input type="hidden" asp-for="YeniKapaliGun.SahipId" />
+
+            <div class="col-md-3">
+                <input asp-for="YeniKapaliGun.BaslangicTarihi" type="date" class="form-control" />
+                <span asp-validation-for="YeniKapaliGun.BaslangicTarihi" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <input asp-for="YeniKapaliGun.BitisTarihi" type="date" class="form-control" />
+                <span asp-validation-for="YeniKapaliGun.BitisTarihi" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <input asp-for="YeniKapaliGun.Aciklama" class="form-control" placeholder="Açıklama (örn. Bayram)" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+        <div class="form-text">Tek günlük kapanış için iki tarihi aynı girin. O tarihlerdeki randevular iptal edilir (önce onay istenir).</div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // jQuery: "Kaldır" butonuna basınca onay iste.
+        // Sunucu tarafı kural: ileri tarihli randevular iptal edilir (KlinikService.HizmetKaldirAsync).
+        $(".hizmet-kaldir-formu").on("submit", function () {
+            return confirm("Bu hizmet klinikten kaldırılacak ve ileri tarihli randevuları iptal edilecek. Emin misiniz?");
+        });
+    </script>
+}

@@ -1,0 +1,45 @@
+@model List<Hizmet>
+@{
+    ViewData["Title"] = "Hizmet Kataloğu";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Hizmet Kataloğu</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hizmet</a>
+</div>
+
+<p class="text-muted small">
+    Hizmetler burada bir kez tanımlanır. Her kliniğin süre ve ücreti, klinik detay sayfasından girilir.
+</p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz hizmet eklenmemiş.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Gereken uzmanlık</th>
+                <th>Açıklama</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hizmet in Model)
+            {
+                <tr>
+                    <td>@hizmet.Ad</td>
+                    <td>@(hizmet.GerekenUzmanlik?.Ad ?? "Tüm hekimler verebilir")</td>
+                    <td>@hizmet.Aciklama</td>
+                    <td class="text-end">
+                        <a asp-action="Duzenle" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Sil" asp-route-id="@hizmet.Id" class="btn btn-sm btn-outline-danger">Kaldır</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

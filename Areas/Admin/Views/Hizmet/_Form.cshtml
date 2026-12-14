@@ -1,0 +1,23 @@
+@model HizmetFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" />
+    <span asp-validation-for="Ad" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="GerekenUzmanlikId" class="form-label"></label>
+    <select asp-for="GerekenUzmanlikId" asp-items="Model.UzmanlikSecenekleri" class="form-select">
+        <option value="">Yok (tüm hekimler verebilir)</option>
+    </select>
+    <div class="form-text">Örnek: Kısırlaştırma için "Cerrahi" seçilirse bu hizmeti sadece cerrahi uzmanlığı olan hekimler verebilir.</div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span>
+</div>

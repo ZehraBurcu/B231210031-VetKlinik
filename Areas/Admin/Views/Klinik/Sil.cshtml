@@ -1,0 +1,30 @@
+@model KlinikSilViewModel
+@{
+    ViewData["Title"] = "Klinik Kaldır";
+}
+
+<h2>Klinik Kaldır</h2>
+
+<div class="card col-lg-8">
+    <div class="card-body">
+        <p><strong>@Model.Ad</strong> kliniğini kaldırmak istediğinize emin misiniz?</p>
+
+        @if (Model.IptalEdilecekRandevuSayisi > 0)
+        {
+            <div class="alert alert-warning">
+                Bu kliniğin <strong>@Model.IptalEdilecekRandevuSayisi</strong> ileri tarihli randevusu var.
+                Bu randevuların tamamı <strong>iptal edilecek</strong> ve hayvan sahipleri randevu geçmişinde
+                iptal nedenini görecek.
+            </div>
+        }
+
+        <p class="text-muted small">
+            Klinik veritabanından silinmez; pasif yapılır. Geçmiş randevular ve raporlar korunur.
+        </p>
+
+        <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Evet, kaldır</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

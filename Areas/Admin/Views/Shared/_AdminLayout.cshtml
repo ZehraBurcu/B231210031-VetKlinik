@@ -1,0 +1,51 @@
+﻿@{
+    // İç içe layout: üstteki menü ve alt bilgi ana _Layout'tan gelir,
+    // bu dosya sadece soldaki admin menüsünü ekler.
+    Layout = "/Views/Shared/_Layout.cshtml";
+
+    // Soldaki menüde o an açık olan sayfayı vurgulamak için
+    string aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+
+<div class="row">
+    <nav class="col-md-3 col-lg-2 mb-3">
+        <div class="list-group vk-yan-menu">
+            <span class="list-group-item vk-yan-baslik">⚙️ Admin Paneli</span>
+            <a asp-area="Admin" asp-controller="Panel" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Panel" ? "active" : "")">Özet</a>
+            <a asp-area="Admin" asp-controller="Klinik" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Klinik" ? "active" : "")">Klinikler</a>
+            <a asp-area="Admin" asp-controller="Hizmet" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Hizmet" ? "active" : "")">Hizmet Kataloğu</a>
+            <a asp-area="Admin" asp-controller="Veteriner" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Veteriner" ? "active" : "")">Veterinerler</a>
+            <a asp-area="Admin" asp-controller="Uzmanlik" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Uzmanlik" ? "active" : "")">Uzmanlıklar</a>
+            <a asp-area="Admin" asp-controller="Tur" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Tur" ? "active" : "")">Hayvan Türleri</a>
+            <a asp-area="Admin" asp-controller="Asi" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Asi" ? "active" : "")">Aşı Kataloğu</a>
+            <a asp-area="Admin" asp-controller="Randevu" asp-action="Index"
+               class="list-group-item list-group-item-action @(aktifController == "Randevu" ? "active" : "")">Randevular</a>
+        </div>
+    </nav>
+
+    <div class="col-md-9 col-lg-10">
+        @* İşlem sonrası mesaj (örn. "Klinik eklendi") TempData ile bir sonraki sayfaya taşınır *@
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success">@mesaj</div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger">@hata</div>
+        }
+
+        @RenderBody()
+    </div>
+</div>
+
+@* Alt sayfaların Scripts bölümünü ana layout'a aktar (doğrulama scriptleri için gerekli) *@
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

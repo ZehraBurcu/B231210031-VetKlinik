@@ -1,0 +1,39 @@
+@model KapaliGunEkleViewModel
+@{
+    ViewData["Title"] = "Kapalı Gün Onayı";
+}
+
+@* Klinik tatili ve hekim izni için ORTAK onay ekranı.
+   Form, GeriDonusController ("Klinik" / "Veteriner") ile doğru controller'a geri gönderilir. *@
+
+<h2>Kapalı Gün Onayı</h2>
+
+<div class="card col-lg-8">
+    <div class="card-body">
+        <p>
+            <strong>@Model.SahipAdi</strong> için
+            <strong>@Model.BaslangicTarihi?.ToString("dd.MM.yyyy") - @Model.BitisTarihi?.ToString("dd.MM.yyyy")</strong>
+            tarihleri kapalı olacak.
+        </p>
+
+        <div class="alert alert-warning">
+            Bu tarihlerde <strong>@Model.EtkilenecekRandevuSayisi</strong> randevu var.
+            Devam ederseniz bu randevular <strong>iptal edilecek</strong> ve hayvan sahipleri
+            randevu geçmişinde iptal nedenini görecek.
+        </div>
+
+        @* Aynı bilgiler bu sefer Onaylandi=true ile tekrar gönderilir.
+           Alan adları "YeniKapaliGun." ile başlar, çünkü controller [Bind(Prefix = "YeniKapaliGun")] bekler. *@
+        <form asp-controller="@Model.GeriDonusController" asp-action="KapaliGunEkle" method="post">
+            <input type="hidden" name="YeniKapaliGun.SahipId" value="@Model.SahipId" />
+            <input type="hidden" name="YeniKapaliGun.BaslangicTarihi" value="@Model.BaslangicTarihi?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="YeniKapaliGun.BitisTarihi" value="@Model.BitisTarihi?.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="YeniKapaliGun.Aciklama" value="@Model.Aciklama" />
+            <input type="hidden" name="YeniKapaliGun.Onaylandi" value="true" />
+
+            <button type="submit" class="btn btn-danger">Evet, ekle ve randevuları iptal et</button>
+            <a asp-controller="@Model.GeriDonusController" asp-action="Detay" asp-route-id="@Model.SahipId"
+               class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
