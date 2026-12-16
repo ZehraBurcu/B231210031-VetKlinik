@@ -1,0 +1,16 @@
+@model AsiFormViewModel
+@{
+    ViewData["Title"] = "Yeni Aşı";
+}
+
+<h2>Yeni Aşı</h2>
+
+<form asp-action="Ekle" method="post" class="col-lg-8">
+    <partial name="_Form" model="Model" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

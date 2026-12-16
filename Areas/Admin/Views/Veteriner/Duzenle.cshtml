@@ -1,0 +1,46 @@
+@model VeterinerDuzenleViewModel
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+}
+
+<h2>Veteriner Düzenle</h2>
+
+<form asp-action="Duzenle" asp-route-id="@Model.Id" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Soyad" class="form-label"></label>
+            <input asp-for="Soyad" class="form-control" />
+            <span asp-validation-for="Soyad" class="text-danger"></span>
+        </div>
+    </div>
+
+    @* Değiştirilemeyen bilgiler sadece gösterilir *@
+    <p class="mb-1"><strong>E-posta:</strong> @Model.Eposta</p>
+    <p><strong>Klinik:</strong> @Model.KlinikAdi</p>
+
+    <div class="mb-3">
+        <label class="form-label">Uzmanlıklar</label>
+        @foreach (var secenek in Model.UzmanlikSecenekleri)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@secenek.Value"
+                       id="uzm-@secenek.Value" @(Model.UzmanlikIdleri.Contains(int.Parse(secenek.Value)) ? "checked" : "") />
+                <label class="form-check-label" for="uzm-@secenek.Value">@secenek.Text</label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

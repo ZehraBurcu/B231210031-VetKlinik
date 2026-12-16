@@ -1,0 +1,35 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    ViewData["HekimSutunu"] = true;
+    string secili = ViewBag.SeciliDurum;
+
+    // Filtre düğmeleri: (değer, yazı)
+    var filtreler = new List<(string Deger, string Yazi)>
+    {
+        ("Bekliyor", "Onay bekleyen"),
+        ("Onaylandi", "Onaylanan"),
+        ("Tamamlandi", "Tamamlanan"),
+        ("Reddedildi", "Reddedilen"),
+        ("IptalEdildi", "İptal edilen"),
+        ("Tumu", "Tümü")
+    };
+}
+
+<h2 class="mb-3">Randevular</h2>
+
+<div class="btn-group mb-3 flex-wrap">
+    @foreach (var f in filtreler)
+    {
+        bool aktif = secili == f.Deger;
+        <a asp-action="Index" asp-route-durum="@f.Deger"
+           class="btn btn-sm @(aktif ? "btn-primary" : "btn-outline-primary")">@f.Yazi</a>
+    }
+</div>
+<p class="text-muted small">Son 7 gün ve sonrası listelenir.</p>
+
+<partial name="_RandevuOnayTablosu" model="Model" />
+
+@section Scripts {
+    <partial name="_RandevuOnayScript" />
+}

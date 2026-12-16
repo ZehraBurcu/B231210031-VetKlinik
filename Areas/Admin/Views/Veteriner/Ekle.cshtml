@@ -1,0 +1,71 @@
+@model VeterinerEkleViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner";
+}
+
+<h2>Yeni Veteriner</h2>
+<p class="text-muted small">Hekimin giriş hesabı da bu formla açılır. Geçici şifreyi hekime iletin.</p>
+
+<form asp-action="Ekle" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <h5 class="mt-3">Hesap bilgileri</h5>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Soyad" class="form-label"></label>
+            <input asp-for="Soyad" class="form-control" />
+            <span asp-validation-for="Soyad" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Eposta" class="form-label"></label>
+            <input asp-for="Eposta" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Eposta" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="GeciciSifre" class="form-label"></label>
+            <input asp-for="GeciciSifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="GeciciSifre" class="text-danger"></span>
+        </div>
+    </div>
+
+    <h5 class="mt-3">Klinik ve uzmanlık</h5>
+    <div class="mb-3">
+        <label asp-for="KlinikId" class="form-label"></label>
+        <select asp-for="KlinikId" asp-items="Model.KlinikSecenekleri" class="form-select">
+            <option value="0">Klinik seçin...</option>
+        </select>
+        <span asp-validation-for="KlinikId" class="text-danger"></span>
+        <div class="form-text">Hekim tek bir kliniğe bağlıdır ve sonradan değiştirilemez.</div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Uzmanlıklar</label>
+        @if (Model.UzmanlikSecenekleri.Count == 0)
+        {
+            <p class="text-muted small">Önce <a asp-controller="Uzmanlik" asp-action="Index">uzmanlık ekleyin</a>.</p>
+        }
+        @foreach (var secenek in Model.UzmanlikSecenekleri)
+        {
+            <div class="form-check">
+                @* Aynı name="UzmanlikIdleri" ile gelen tüm işaretli kutular List<int>'e dolar *@
+                <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@secenek.Value"
+                       id="uzm-@secenek.Value" @(Model.UzmanlikIdleri.Contains(int.Parse(secenek.Value)) ? "checked" : "") />
+                <label class="form-check-label" for="uzm-@secenek.Value">@secenek.Text</label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,40 @@
+@model List<Asi>
+@{
+    ViewData["Title"] = "Aşı Kataloğu";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Aşı Kataloğu</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Aşı</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz aşı eklenmemiş.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Aşı</th>
+                <th>Tekrar</th>
+                <th>Türler</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var asi in Model)
+            {
+                <tr>
+                    <td>@asi.Ad</td>
+                    <td>@(asi.TekrarAraligiGun != null ? $"{asi.TekrarAraligiGun} günde bir" : "Tek sefer")</td>
+                    <td>@string.Join(", ", asi.Turler.Where(t => t.AktifMi).Select(t => t.Ad))</td>
+                    <td class="text-end">
+                        <a asp-action="Duzenle" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,98 @@
+@using VetKlinik.Services
+@model List<CiroSatiri>
+@{
+    ViewData["Title"] = "Admin Paneli";
+    var s = (OzetSayilari)ViewBag.Sayilar;
+    var baslangic = (DateOnly)ViewBag.Baslangic;
+    var bitis = (DateOnly)ViewBag.Bitis;
+}
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<h2 class="mb-3">Özet</h2>
+
+@* ---------------- SAYILAR ---------------- *@
+<div class="row g-3 mb-4">
+    @{
+        var kartlar = new[]
+        {
+            ("Aktif klinik", s.AktifKlinik, "Klinik"),
+            ("Aktif hekim", s.AktifHekim, "Veteriner"),
+            ("Üye", s.Uye, ""),
+            ("Onay bekleyen", s.OnayBekleyen, "Randevu"),
+            ("Bugünkü randevu", s.BugunkuRandevu, "Randevu")
+        };
+    }
+    @foreach (var (baslik, sayi, controller) in kartlar)
+    {
+        <div class="col-6 col-md">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="fs-3 fw-bold">@sayi</div>
+                    @if (controller == "")
+                    {
+                        <div class="text-muted small">@baslik</div>
+                    }
+                    else
+                    {
+                        <a asp-controller="@controller" asp-action="Index" class="small">@baslik</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ---------------- CİRO RAPORU ---------------- *@
+<div class="card">
+    <div class="card-header"><strong>Ciro raporu</strong> <span class="text-muted small">(sadece tamamlanan randevular)</span></div>
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-auto">
+                <label class="form-label small">Başlangıç</label>
+                <input type="date" name="baslangic" value="@baslangic.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <label class="form-label small">Bitiş</label>
+                <input type="date" name="bitis" value="@bitis.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-primary">Göster</button>
+            </div>
+        </form>
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-0">Bu aralıkta tamamlanan randevu yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr><th>Klinik</th><th>Hizmet</th><th class="text-end">Randevu</th><th class="text-end">Ciro</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var satir in Model)
+                    {
+                        <tr>
+                            <td>@satir.Klinik</td>
+                            <td>@satir.Hizmet</td>
+                            <td class="text-end">@satir.RandevuSayisi</td>
+                            <td class="text-end">@satir.Toplam.ToString("N2") ₺</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="2">Toplam</td>
+                        <td class="text-end">@Model.Sum(x => x.RandevuSayisi)</td>
+                        <td class="text-end">@Model.Sum(x => x.Toplam).ToString("N2") ₺</td>
+                    </tr>
+                </tfoot>
+            </table>
+        }
+    </div>
+</div>

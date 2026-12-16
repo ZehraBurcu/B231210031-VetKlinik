@@ -1,0 +1,163 @@
+@model VeterinerDetayViewModel
+@using System.Globalization
+@{
+    var v = Model.Veteriner;
+    ViewData["Title"] = $"Dr. {v.Kullanici.Ad} {v.Kullanici.Soyad}";
+    var gunAdlari = CultureInfo.CurrentCulture.DateTimeFormat;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Dr. @v.Kullanici.Ad @v.Kullanici.Soyad</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">← Veterinerler</a>
+</div>
+
+@* ---------------- BİLGİLER ---------------- *@
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Bilgiler</strong>
+        <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+    </div>
+    <div class="card-body">
+        <p class="mb-1"><strong>E-posta:</strong> @v.Kullanici.Email</p>
+        <p class="mb-1"><strong>Klinik:</strong> @v.Klinik.Ad</p>
+        <p class="mb-0">
+            <strong>Uzmanlıklar:</strong>
+            @(v.Uzmanliklar.Count == 0 ? "-" : string.Join(", ", v.Uzmanliklar.Select(u => u.Ad)))
+        </p>
+    </div>
+</div>
+
+@* ---------------- ÇALIŞMA SAATLERİ ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>Çalışma saatleri (haftalık)</strong></div>
+    <div class="card-body">
+
+        @* Kural 5e: hekim saatleri kliniğin saatleri içinde olmalı. Admin'e referans olsun diye gösteriyoruz. *@
+        <p class="small text-muted mb-2">
+            Kliniğin açık olduğu saatler:
+            @if (Model.KlinikSaatleri.Count == 0)
+            {
+                <span class="text-danger">klinik için saat girilmemiş, önce kliniğe saat ekleyin.</span>
+            }
+            else
+            {
+                @string.Join(" · ", Model.KlinikSaatleri.Select(s =>
+                    $"{gunAdlari.GetAbbreviatedDayName(s.Gun)} {s.Baslangic:HH\\:mm}-{s.Bitis:HH\\:mm}"))
+            }
+        </p>
+
+        @if (Model.CalismaSaatleri.Count == 0)
+        {
+            <p class="text-muted">Çalışma saati girilmemiş. Saati olmayan hekime randevu verilemez.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr><th>Gün</th><th>Aralık</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var saat in Model.CalismaSaatleri)
+                    {
+                        <tr>
+                            <td>@gunAdlari.GetDayName(saat.Gun)</td>
+                            <td>@saat.Baslangic.ToString("HH:mm") - @saat.Bitis.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <form asp-action="SaatSil" method="post" class="d-inline">
+                                    <input type="hidden" name="saatId" value="@saat.Id" />
+                                    <input type="hidden" name="veterinerId" value="@v.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h6 class="mt-3">Aralık ekle</h6>
+        <form asp-action="SaatEkle" method="post" class="row g-2 align-items-start">
+            <input type="hidden" asp-for="YeniSaat.SahipId" />
+            <div class="col-md-4">
+                <select asp-for="YeniSaat.Gun" asp-items="CalismaSaatiEkleViewModel.GunSecenekleri()" class="form-select"></select>
+            </div>
+            <div class="col-md-3">
+                <input asp-for="YeniSaat.Baslangic" type="time" class="form-control" />
+                <span asp-validation-for="YeniSaat.Baslangic" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <input asp-for="YeniSaat.Bitis" type="time" class="form-control" />
+                <span asp-validation-for="YeniSaat.Bitis" class="text-danger small"></span>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ---------------- İZİNLER ---------------- *@
+<div class="card mb-4">
+    <div class="card-header"><strong>İzinler</strong></div>
+    <div class="card-body">
+
+        @if (Model.KapaliGunler.Count == 0)
+        {
+            <p class="text-muted">İzin tanımlanmamış.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr><th>Tarih</th><th>Açıklama</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var gun in Model.KapaliGunler)
+                    {
+                        <tr>
+                            <td>
+                                @gun.BaslangicTarihi.ToString("dd.MM.yyyy")
+                                @if (gun.BitisTarihi != gun.BaslangicTarihi)
+                                {
+                                    <text> - @gun.BitisTarihi.ToString("dd.MM.yyyy")</text>
+                                }
+                            </td>
+                            <td>@gun.Aciklama</td>
+                            <td class="text-end">
+                                <form asp-action="KapaliGunSil" method="post" class="d-inline">
+                                    <input type="hidden" name="kapaliGunId" value="@gun.Id" />
+                                    <input type="hidden" name="veterinerId" value="@v.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h6 class="mt-3">İzin ekle</h6>
+        <form asp-action="KapaliGunEkle" method="post" class="row g-2 align-items-start">
+            <input type="hidden" asp-for="YeniKapaliGun.SahipId" />
+            <div class="col-md-3">
+                <input asp-for="YeniKapaliGun.BaslangicTarihi" type="date" class="form-control" />
+                <span asp-validation-for="YeniKapaliGun.BaslangicTarihi" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <input asp-for="YeniKapaliGun.BitisTarihi" type="date" class="form-control" />
+                <span asp-validation-for="YeniKapaliGun.BitisTarihi" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <input asp-for="YeniKapaliGun.Aciklama" class="form-control" placeholder="Açıklama (örn. Yıllık izin)" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+        <div class="form-text">O tarihlerdeki randevular iptal edilir (önce onay istenir).</div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

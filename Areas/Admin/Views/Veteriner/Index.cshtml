@@ -1,0 +1,49 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veterinerler</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Veteriner</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz veteriner eklenmemiş.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Klinik</th>
+                <th>Uzmanlıklar</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td><a asp-action="Detay" asp-route-id="@v.Id">Dr. @v.Kullanici.Ad @v.Kullanici.Soyad</a></td>
+                    <td>@v.Kullanici.Email</td>
+                    <td>
+                        @v.Klinik.Ad
+                        @if (!v.Klinik.AktifMi)
+                        {
+                            <span class="badge bg-secondary">kapalı</span>
+                        }
+                    </td>
+                    <td>@string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</td>
+                    <td class="text-end">
+                        <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Kaldır</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
