@@ -1,0 +1,87 @@
+@model List<ApiAnahtari>
+@{
+    ViewData["Title"] = "API Anahtarlarım";
+    string? yeniAnahtar = ViewBag.YeniAnahtar as string;
+}
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<h2>API Anahtarlarım</h2>
+<p class="text-muted">
+    REST API'ye ve MCP sunucusuna (ör. Claude Desktop) bağlanmak için kullanılır.
+    İstekte <code>X-Api-Anahtari</code> başlığıyla gönderilir. Anahtar sizin adınıza işlem yapar ve
+    sadece <strong>sizin</strong> verilerinizi görür.
+</p>
+
+@if (yeniAnahtar != null)
+{
+    <div class="alert alert-warning">
+        <strong>Yeni anahtarınız (sadece şimdi gösteriliyor, bir daha görülemez):</strong>
+        <div class="input-group mt-2">
+            <input id="yeniAnahtar" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+            <button type="button" class="btn btn-outline-dark" id="kopyala">Kopyala</button>
+        </div>
+    </div>
+}
+
+<form asp-action="Olustur" method="post" class="row g-2 mb-4 col-lg-8">
+    <div class="col">
+        <input name="ad" class="form-control" maxlength="50" required placeholder="Anahtar adı (ör. Claude Desktop)" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Anahtar oluştur</button>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Henüz anahtarınız yok.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Ad</th><th>Anahtar</th><th>Oluşturma</th><th>Son kullanım</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr class="@(a.IptalEdildiMi ? "text-muted" : "")">
+                    <td>@a.Ad</td>
+                    <td class="font-monospace">@a.Onek…</td>
+                    <td>@a.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@(a.SonKullanim?.ToString("dd.MM.yyyy HH:mm") ?? "Hiç")</td>
+                    <td class="text-end">
+                        @if (a.IptalEdildiMi)
+                        {
+                            <span class="badge bg-secondary">İptal edildi</span>
+                        }
+                        else
+                        {
+                            <form asp-action="IptalEt" asp-route-id="@a.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu anahtar iptal edilsin mi? Onu kullanan bağlantılar çalışmayı bırakır.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <script>
+        $('#kopyala').on('click', function () {
+            navigator.clipboard.writeText($('#yeniAnahtar').val());
+            $(this).text('Kopyalandı');
+        });
+    </script>
+}
