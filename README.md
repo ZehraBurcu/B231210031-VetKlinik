@@ -46,7 +46,7 @@ Aynı iş kuralları **web sitesi (MVC)**, **REST API** ve **MCP sunucusu** üze
 
 ## 2. Kurulum ve çalıştırma
 
-**Gerekenler:** .NET 10 SDK, SQL Server LocalDB (Visual Studio ile gelir).
+**Gerekenler:** .NET 10 SDK 10.0.405 veya üstü, SQL Server LocalDB (Visual Studio ile gelir).
 
 ```powershell
 git clone https://github.com/ZehraBurcu/B231210031-VetKlinik
